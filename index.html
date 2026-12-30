@@ -121,7 +121,7 @@ function sendOrder(){
  if(!store){$("message").textContent="Please enter Store Name first."; $("storeName").focus();return;}
  if(!items.length)return;
  const total=items.reduce((s,x)=>s+x.qty*Number(x.product.mrp),0);
- const lines=["*MHA ORDER*","Store Name: "+store,"Date: "+datePK(),"","*Order Details*",
+ const lines=["*MHA ORDER*","Date: "+datePK(),"Store Name: "+store,"","*Order Details*",
  ...items.map((x,i)=>`${i+1}. ${x.product.name}${x.product.formula?" | "+x.product.formula:""}${x.product.company?" | "+x.product.company:""}\n   Qty: ${x.qty} | MRP: ${money(x.product.mrp)} | Amount: ${money(x.qty*Number(x.product.mrp))}`),
  "","Order Total: "+money(total)];
  window.location.href="https://wa.me/"+WHATSAPP_NUMBER+"?text="+encodeURIComponent(lines.join("\n"));

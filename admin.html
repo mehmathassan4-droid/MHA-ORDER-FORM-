@@ -12,6 +12,9 @@ main{max-width:1050px;margin:18px auto;padding:0 14px 40px}.panel{background:whi
 h2{font-size:18px;margin:0 0 13px}h3{font-size:15px;margin:0 0 10px}
 label{display:block;font-weight:700;font-size:12px;margin:0 0 5px}
 input,select{width:100%;padding:10px 11px;border:1px solid #cbded2;border-radius:10px;font:inherit;background:#fff;color:var(--ink)}
+.password-wrap{display:flex;gap:8px;align-items:stretch}.password-wrap input{min-width:0;flex:1}.password-toggle{flex:0 0 76px;padding:8px}
+.auth-actions{align-items:stretch}.auth-actions button{flex:1}
+@media(max-width:620px){.auth-actions{flex-direction:column}.auth-actions button{width:100%}}
 button{border:0;border-radius:10px;padding:10px 13px;background:var(--g);color:white;font-weight:700;cursor:pointer}button.secondary{background:var(--p);color:var(--g)}button.danger{background:#fbeceb;color:#a13c31}button:disabled{opacity:.5}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}.full{grid-column:1/-1}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>*{flex:1}.small{font-size:12px;color:var(--muted)}.hidden{display:none!important}
 .tabs{display:flex;gap:8px;margin-bottom:14px}.tabs button{flex:1}.tabs .active{background:#124d37}
@@ -28,8 +31,18 @@ button{border:0;border-radius:10px;padding:10px 13px;background:var(--g);color:w
 <h2>Owner Admin Login</h2>
 <div class="grid">
  <div class="full"><label>Email</label><input id="email" type="email" value="mehmathassan4@gmail.com" autocomplete="username"></div>
- <div class="full"><label>Password</label><input id="password" type="password" autocomplete="current-password" placeholder="Enter your Supabase account password"></div>
- <div class="full row"><button id="loginBtn">Login</button></div>
+ <div class="full">
+  <label>Password</label>
+  <div class="password-wrap">
+   <input id="password" type="password" autocomplete="current-password" placeholder="Enter your Supabase account password">
+   <button type="button" class="secondary password-toggle" id="togglePassword" aria-label="Show password" aria-pressed="false">Show</button>
+  </div>
+ </div>
+ <div class="full row auth-actions">
+  <button type="button" id="loginBtn">Login</button>
+  <button type="button" class="secondary" id="createOwnerBtn">Create Owner Account</button>
+  <button type="button" class="secondary" id="resetPasswordBtn">Forgot Password?</button>
+ </div>
 </div>
 <div class="small">Only the authorised Owner Gmail can manage this catalogue. Customer users do not need to log in.</div>
 <div class="message" id="loginMsg"></div>
@@ -43,7 +56,7 @@ button{border:0;border-radius:10px;padding:10px 13px;background:var(--g);color:w
  <div class="full"><label>Category Name</label><input id="catName" placeholder="Enter category name"></div>
  <div><label>Display Order</label><input id="catSort" type="number" value="0"></div>
  <div class="row" style="align-self:end"><button id="saveCat">Add Category</button><button class="secondary hidden" id="cancelCat">Cancel Edit</button></div>
-</div><div id="catList"></div>
+</div><div class="message" id="categoryMsg"></div><div id="catList"></div>
 </section>
 <section class="panel hidden" id="productsTab">
 <h2>Manage Products</h2>
@@ -78,15 +91,57 @@ async function checkSession(){
  if(session){if((session.user.email||"").toLowerCase()!==OWNER_EMAIL){await db.auth.signOut();msg("loginMsg","This Gmail is not authorised as Owner Admin.");return;}showAdmin(session.user.email);}
 }
 function showAdmin(email){$("loginPanel").classList.add("hidden");$("adminArea").classList.remove("hidden");$("ownerEmail").textContent=email;$("authState").textContent="Owner signed in";loadData();}
+$("togglePassword").onclick=()=>{
+ const field=$("password"),show=field.type==="password";
+ field.type=show?"text":"password";
+ $("togglePassword").textContent=show?"Hide":"Show";
+ $("togglePassword").setAttribute("aria-label",show?"Hide password":"Show password");
+ $("togglePassword").setAttribute("aria-pressed",String(show));
+};
+async function ownerEmailOrWarn(){
+ const email=$("email").value.trim().toLowerCase();
+ if(email!==OWNER_EMAIL){msg("loginMsg","Use the authorised Owner Gmail: "+OWNER_EMAIL);return null;}
+ const password=$("password").value;
+ if(!password){msg("loginMsg","Enter your password first.");return null;}
+ return {email,password};
+}
 $("loginBtn").onclick=async()=>{
+ const credentials=await ownerEmailOrWarn();if(!credentials)return;
  $("loginBtn").disabled=true;msg("loginMsg","Signing in…");
- const email=$("email").value.trim().toLowerCase(),password=$("password").value;
- if(email!==OWNER_EMAIL){msg("loginMsg","Only the authorised Owner Gmail can log in.");$("loginBtn").disabled=false;return;}
- const {data,error}=await db.auth.signInWithPassword({email,password});
+ const {data,error}=await db.auth.signInWithPassword(credentials);
  $("loginBtn").disabled=false;
- if(error){msg("loginMsg",error.message);return;}
+ if(error){
+  const e=error.message.toLowerCase();
+  if(e.includes("invalid login credentials")){
+   msg("loginMsg","Email/password not recognised. If you have never created this Owner login in this Supabase project, press Create Owner Account. If it already exists, press Forgot Password? or check the password.");
+  }else{msg("loginMsg",error.message);}
+  return;
+ }
  if((data.user.email||"").toLowerCase()!==OWNER_EMAIL){await db.auth.signOut();msg("loginMsg","Unauthorised account.");return;}
  showAdmin(data.user.email);
+};
+$("createOwnerBtn").onclick=async()=>{
+ const credentials=await ownerEmailOrWarn();if(!credentials)return;
+ if(!confirm("Create the Owner Auth account for "+OWNER_EMAIL+" in this MHA Supabase project using the password entered above?"))return;
+ $("createOwnerBtn").disabled=true;msg("loginMsg","Creating Owner account…");
+ const {data,error}=await db.auth.signUp({email:credentials.email,password:credentials.password});
+ $("createOwnerBtn").disabled=false;
+ if(error){msg("loginMsg",error.message);return;}
+ if(data.session&&data.user){
+  if((data.user.email||"").toLowerCase()!==OWNER_EMAIL){await db.auth.signOut();msg("loginMsg","Unauthorised account.");return;}
+  showAdmin(data.user.email);
+ }else{
+  msg("loginMsg","Owner account request created. Check "+OWNER_EMAIL+" inbox and confirm the email, then return here and Login. If Supabase says this email is already registered, use Forgot Password? instead.",true);
+ }
+};
+$("resetPasswordBtn").onclick=async()=>{
+ const email=$("email").value.trim().toLowerCase();
+ if(email!==OWNER_EMAIL){msg("loginMsg","Use the authorised Owner Gmail: "+OWNER_EMAIL);return;}
+ $("resetPasswordBtn").disabled=true;msg("loginMsg","Sending password reset email…");
+ const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});
+ $("resetPasswordBtn").disabled=false;
+ if(error){msg("loginMsg",error.message);return;}
+ msg("loginMsg","If this Owner account exists, Supabase has sent a password reset link to "+OWNER_EMAIL+". Check Inbox and Spam.",true);
 };
 $("logoutBtn").onclick=async()=>{await db.auth.signOut();location.reload();};
 document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{
@@ -112,7 +167,7 @@ function renderCategoryChecks(selected=[]){
  $("categoryChecks").innerHTML=cats.map(c=>`<label style="display:flex;align-items:center;gap:6px;font-weight:600;margin:4px 12px 4px 0"><input style="width:auto" type="checkbox" value="${c.id}" ${selected.includes(c.id)?"checked":""}> ${esc(c.name)} ${c.is_visible?"":"(Hidden)"}</label>`).join("")||'<span class="small">Create a category first.</span>';
 }
 $("saveCat").onclick=async()=>{
- const name=$("catName").value.trim(),sort=Number($("catSort").value||0);if(!name){msg("loginMsg","Enter a category name.");return;}
+ const name=$("catName").value.trim(),sort=Number($("catSort").value||0);if(!name){msg("categoryMsg","Enter a category name.");return;}
  const q=editingCat?db.from("catalogue_categories").update({name,sort_order:sort}).eq("id",editingCat):db.from("catalogue_categories").insert({name,sort_order:sort});
  const {error}=await q;if(error){alert(error.message);return;}editingCat=null;$("catName").value="";$("catSort").value="0";$("saveCat").textContent="Add Category";$("cancelCat").classList.add("hidden");await loadData();
 };

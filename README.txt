@@ -1,27 +1,43 @@
-# MHA Order Form — GitHub Pages files
+MHA ORDER FORM — TWO SEPARATE PAGES
 
-## Files
-- `index.html` — customer order form (no customer login).
-- `admin.html` — owner-only catalogue management.
-- `manifest.json` and `service-worker.js` — basic install/offline shell support.
+FILES
+1) index.html — CUSTOMER ORDER FORM
+2) admin.html — OWNER ADMIN PANEL
+3) manifest.json — installable app information
+4) service-worker.js — basic app-shell cache
 
-## Upload to GitHub
-Upload all four files to the **root** of the repository `MHA-ORDER-FORM-` on the `main` branch. Keep the names exactly as shown. GitHub Pages should publish from the root of `main`.
+OWNER LOGIN (email is already filled in on admin.html)
+Owner email: mehmathassan4@gmail.com
+Password: create/set your own password for this email in the matching Supabase project's Authentication > Users. Do not share your password and do not put it in a public file.
 
-Customer link:
-`https://mehmathassan4-droid.github.io/MHA-ORDER-FORM-/`
+The Admin page does not create the Supabase Auth owner account. The owner email must first exist in this Supabase project. Then open the Admin link, enter the password you set, and press Login.
 
-Admin link:
-`https://mehmathassan4-droid.github.io/MHA-ORDER-FORM-/admin.html`
+SUPABASE PROJECT USED BY THESE FILES
+Project URL: https://nzfwrvxvdaguocgwrmro.supabase.co
+The files use the project's publishable key. Never replace it with a secret/service-role key. The matching SQL setup must be run in this same project.
 
-## Owner login
-In Supabase Dashboard → Authentication → Users, create/invite the owner user with:
-`mehmathassan4@gmail.com`
-Set a password for this user. Then use that email and password at the Admin link. Do not put the password in these files.
+UPLOAD
+Upload all four files to the ROOT of the GitHub repository MHA-ORDER-FORM- on branch main. Do not put them inside another folder. Keep their exact filenames.
 
-## Important
-The SQL setup must already have been run in the matching Supabase project. The browser files use the project's publishable key; do not replace it with a secret/service-role key.
+LINKS AFTER GITHUB PAGES PUBLISHES
+Customer: https://mehmathassan4-droid.github.io/MHA-ORDER-FORM-/
+Admin: https://mehmathassan4-droid.github.io/MHA-ORDER-FORM-/admin.html
 
-Customers do not need Supabase accounts. They open the customer link, enter Store Name, select a category, add products, and press Send Order. WhatsApp opens with a prefilled order; the customer must tap Send inside WhatsApp.
+HOW IT WORKS
+- You open the Admin link, enter the prefilled owner email and your password, then add categories and products.
+- Add product name, formula/composition, company, MRP, optional photo, and one or more categories.
+- Customers do not log in. Send them only the Customer link.
+- Customer enters Store Name, selects a category, chooses products and quantities, then presses Send Order.
+- WhatsApp opens to 923003217332 with the date first, then store name, then product details and quantities, and the order total. Customer must press Send inside WhatsApp.
 
-The service worker caches the app shell only. Live catalogue data and WhatsApp sending require an internet connection.
+WHY YOUR CATALOGUE MAY STILL LOOK EMPTY
+Running SQL creates database tables and permissions; it does not automatically add products or publish these website files. Upload the files to GitHub Pages, then sign in to the Admin page and add categories/products.
+
+The service worker caches only the app shell. Live catalogue loading and opening WhatsApp require internet access.
+
+
+OWNER LOGIN HELP (UPDATED)
+- The password field now has a Show/Hide button.
+- If Login says Invalid login credentials and this Owner account has never been created in this Supabase project, enter a password you choose and press Create Owner Account. Confirm the email if Supabase asks you to.
+- If the Owner account already exists but the password is not accepted, press Forgot Password? and follow the email link.
+- Never share your password with anyone.
