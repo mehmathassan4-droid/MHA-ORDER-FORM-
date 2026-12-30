@@ -1,1 +1,133 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#16834a"><link rel="manifest" href="./manifest.webmanifest"><link rel="stylesheet" href="./style.css"><title>MHA · WASI MEDICOS | Product Catalogue</title></head><body><main class="app"><header class="head"><div class="brand"><div class="logo">MHA</div><div><h1>MHA · WASI MEDICOS</h1><div class="sub">MEDICAL DISTRIBUTION & SUPPLY</div></div></div><span class="tag">PRODUCT CATALOGUE</span></header><section class="panel"><div class="section-title"><h2>Store details</h2><span class="tag">Retail Order</span></div><div class="bar"><input id="store" placeholder="Store / shop name"><input id="contact" placeholder="Instagram / WhatsApp (optional)"><input id="search" placeholder="Search product, formula or company"></div><div id="connection" class="status">Checking catalogue…</div></section><section class="panel"><div class="section-title"><h2>Browse catalogue</h2></div><div class="tabs" id="catalogTabs"></div><div class="muted" id="catalogHint">Choose a catalogue or view all products.</div></section><section class="panel"><div class="section-title"><h2>Products</h2><span class="count" id="productCount">0 products</span></div><div class="products" id="products"></div></section><section class="panel" id="cartPanel"><div class="section-title"><h2>Your order</h2><span class="count" id="cartCount">0 items</span></div><div id="cart"><div class="muted">Select products and tap Add Order.</div></div></section><div class="bottomsend"><div><b id="summaryCount">0 products selected</b><div class="muted">Your order will be sent to WASI MEDICOS.</div></div><button class="primary" id="sendBtn">Send Order ➜</button></div><div class="footer">MHA · WASI MEDICOS — Medical Distribution & Supply</div></main><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="./config.js"></script><script src="./app.js"></script><script>if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js'));</script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#167a52">
+<title>MHA Order Form</title>
+<link rel="manifest" href="manifest.json">
+<style>
+:root{--green:#167a52;--green2:#e7f5ed;--ink:#17352a;--muted:#6d8177;--line:#dce9e1;--bg:#f4f8f5;--white:#fff;--shadow:0 8px 28px #17352a0d}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,Segoe UI,Arial,sans-serif}
+header{background:linear-gradient(135deg,#126744,#249568);color:#fff;padding:22px 16px 20px;box-shadow:var(--shadow)}
+.head{max-width:1050px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{font-size:clamp(23px,5vw,30px);font-weight:800;letter-spacing:.2px}.sub{font-size:12px;opacity:.85;margin-top:2px}
+.status{font-size:12px;background:#ffffff20;border:1px solid #ffffff55;border-radius:30px;padding:6px 10px}
+main{max-width:1050px;margin:18px auto;padding:0 14px 40px}
+.panel{background:var(--white);border:1px solid var(--line);border-radius:17px;padding:15px;margin-bottom:15px;box-shadow:var(--shadow)}
+label{display:block;font-weight:700;font-size:13px;margin:0 0 6px}
+input,select{width:100%;border:1px solid #cbded2;border-radius:11px;padding:12px 13px;font:inherit;background:#fff;color:var(--ink);outline:none}
+input:focus,select:focus{border-color:var(--green);box-shadow:0 0 0 3px #167a5218}
+.filters{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.section-title{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:5px 2px 12px}
+h2{font-size:18px;margin:0}.count{color:var(--muted);font-size:12px}
+.products{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.product{background:#fff;border:1px solid var(--line);border-radius:15px;overflow:hidden;box-shadow:var(--shadow);display:flex;flex-direction:column}
+.photo{height:155px;background:#f0f6f1;display:grid;place-items:center;overflow:hidden}
+.photo img{width:100%;height:100%;object-fit:contain}
+.noimg{color:#9bad9f;font-size:12px}
+.pbody{padding:12px;display:flex;flex-direction:column;gap:5px;flex:1}
+.pname{font-weight:800;font-size:15px;line-height:1.3}.meta{font-size:12px;color:var(--muted);min-height:16px}
+.price{font-weight:800;color:var(--green);font-size:15px;margin-top:3px}
+.buyrow{display:flex;gap:8px;align-items:center;margin-top:8px}
+.qty{width:74px;padding:9px;text-align:center}
+button{border:0;border-radius:11px;background:var(--green);color:#fff;padding:10px 14px;font:700 13px system-ui;cursor:pointer}
+button:disabled{opacity:.45;cursor:not-allowed}.add{flex:1}
+.cartline{display:grid;grid-template-columns:1fr auto auto;gap:9px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.cartline:last-child{border:0}.cartname{font-weight:700;font-size:13px}.cartdetail{font-size:12px;color:var(--muted)}
+.remove{background:#fcebea;color:#a43b35;padding:7px 10px}
+.totalrow{display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:17px;padding:12px 0}
+.send{width:100%;padding:14px;font-size:15px;border-radius:13px}
+.note{font-size:12px;color:var(--muted);margin-top:9px}
+.empty{padding:25px;text-align:center;color:var(--muted);background:#fff;border:1px dashed var(--line);border-radius:14px}
+.toast{margin:10px 0;color:#a13c31;font-size:13px}
+footer{text-align:center;color:#819188;font-size:11px;padding:20px}
+@media(max-width:600px){.filters{grid-template-columns:1fr}.photo{height:145px}.products{grid-template-columns:repeat(2,minmax(0,1fr))}.pbody{padding:10px}.product{min-width:0}.buyrow{flex-wrap:wrap}.qty{width:62px}.add{padding:9px 8px}}
+</style>
+</head>
+<body>
+<header><div class="head"><div><div class="brand">MHA Order Form</div><div class="sub">WASI MEDICOS · Product Catalogue</div></div><div class="status" id="connection">Connecting…</div></div></header>
+<main>
+<section class="panel">
+ <div class="filters">
+  <div><label for="storeName">Store Name</label><input id="storeName" maxlength="100" placeholder="Enter store name" autocomplete="organization"></div>
+  <div><label for="category">Select Category</label><select id="category"><option value="">All Categories</option></select></div>
+ </div>
+ <div style="margin-top:12px"><label for="search">Search Products</label><input id="search" type="search" placeholder="Search product name, formula or company"></div>
+</section>
+<div class="section-title"><h2>Products</h2><span class="count" id="productCount">Loading products…</span></div>
+<div id="products" class="products"><div class="empty">Loading catalogue…</div></div>
+<section class="panel" style="margin-top:18px">
+ <div class="section-title"><h2>Your Order</h2><span class="count" id="cartCount">0 items</span></div>
+ <div id="cart"><div class="empty">Your order is empty. Add products above.</div></div>
+ <div class="totalrow"><span>Order Total</span><span id="total">Rs. 0.00</span></div>
+ <button class="send" id="sendOrder" disabled>Send Order</button>
+ <div class="note">Send Order will open WhatsApp with your order message ready. Please press Send in WhatsApp to submit it.</div>
+ <div class="toast" id="message" role="status"></div>
+</section>
+</main>
+<footer>MHA · WASI MEDICOS</footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL = "https://nzfwrvxvdaguocgwrmro.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_zDhagMRxl6cy9dGId_Tkhg_lqAm1ZlE";
+const WHATSAPP_NUMBER = "923003217332";
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+let categories=[], products=[], cart=new Map();
+
+const $ = id => document.getElementById(id);
+const money = n => "Rs. " + Number(n||0).toLocaleString("en-PK",{minimumFractionDigits:2,maximumFractionDigits:2});
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function datePK(){return new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Karachi",day:"2-digit",month:"2-digit",year:"numeric"}).format(new Date());}
+async function load(){
+ try{
+  const [c,p,m]=await Promise.all([
+   db.from("catalogue_categories").select("id,name,is_visible,sort_order").eq("is_visible",true).order("sort_order").order("name"),
+   db.from("catalogue_products").select("id,name,formula,company,mrp,image_url,is_visible,sort_order").eq("is_visible",true).order("sort_order").order("name"),
+   db.from("catalogue_product_categories").select("product_id,category_id")
+  ]);
+  if(c.error) throw c.error;if(p.error) throw p.error;if(m.error) throw m.error;
+  categories=c.data||[];products=(p.data||[]).map(x=>({...x,categoryIds:(m.data||[]).filter(z=>z.product_id===x.id).map(z=>z.category_id)}));
+  $("connection").textContent="Catalogue live";renderCategories();renderProducts();
+ }catch(e){$("connection").textContent="Connection issue";$("products").innerHTML='<div class="empty">Catalogue could not load. Please check your internet connection and try again.</div>';console.error(e);}
+}
+function renderCategories(){
+ const sel=$("category"),old=sel.value;sel.innerHTML='<option value="">All Categories</option>'+categories.map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join("");
+ if(categories.some(c=>c.id===old))sel.value=old;
+}
+function renderProducts(){
+ const cat=$("category").value,q=$("search").value.trim().toLowerCase();
+ const list=products.filter(p=>(!cat||p.categoryIds.includes(cat))&&(!q||[p.name,p.formula,p.company].some(v=>String(v||"").toLowerCase().includes(q))));
+ $("productCount").textContent=list.length+" products";
+ $("products").innerHTML=list.length?list.map(p=>`<article class="product">
+  <div class="photo">${p.image_url?`<img src="${esc(p.image_url)}" alt="${esc(p.name)}" loading="lazy" onerror="this.parentElement.innerHTML='<span class=noimg>Image unavailable</span>'">`:'<span class="noimg">Product image</span>'}</div>
+  <div class="pbody"><div class="pname">${esc(p.name)}</div><div class="meta">${esc(p.formula||"")}</div><div class="meta">${esc(p.company||"")}</div><div class="price">${money(p.mrp)}</div>
+   <div class="buyrow"><input class="qty" type="number" min="1" step="1" value="1" id="qty-${p.id}" aria-label="Quantity"><button class="add" onclick="addToCart('${p.id}')">Add to Order</button></div>
+  </div></article>`).join(""):'<div class="empty">No products found in this selection.</div>';
+}
+function addToCart(id){
+ const p=products.find(x=>x.id===id),n=Number($("qty-"+id)?.value||1);
+ if(!p||!Number.isInteger(n)||n<1){$("message").textContent="Please enter a valid quantity.";return;}
+ const old=cart.get(id);cart.set(id,{product:p,qty:(old?.qty||0)+n});$("message").textContent="";renderCart();
+}
+function removeFromCart(id){cart.delete(id);renderCart();}
+function renderCart(){
+ const items=[...cart.values()];$("cartCount").textContent=items.reduce((s,x)=>s+x.qty,0)+" items";
+ $("cart").innerHTML=items.length?items.map(({product:p,qty})=>`<div class="cartline"><div><div class="cartname">${esc(p.name)}</div><div class="cartdetail">${qty} × ${money(p.mrp)}</div></div><strong>${money(qty*Number(p.mrp))}</strong><button class="remove" onclick="removeFromCart('${p.id}')">Remove</button></div>`).join(""):'<div class="empty">Your order is empty. Add products above.</div>';
+ const total=items.reduce((s,x)=>s+x.qty*Number(x.product.mrp),0);$("total").textContent=money(total);$("sendOrder").disabled=!items.length;
+}
+function sendOrder(){
+ const store=$("storeName").value.trim(),items=[...cart.values()];
+ if(!store){$("message").textContent="Please enter Store Name first."; $("storeName").focus();return;}
+ if(!items.length)return;
+ const total=items.reduce((s,x)=>s+x.qty*Number(x.product.mrp),0);
+ const lines=["*MHA ORDER*","Store Name: "+store,"Date: "+datePK(),"","*Order Details*",
+ ...items.map((x,i)=>`${i+1}. ${x.product.name}${x.product.formula?" | "+x.product.formula:""}${x.product.company?" | "+x.product.company:""}\n   Qty: ${x.qty} | MRP: ${money(x.product.mrp)} | Amount: ${money(x.qty*Number(x.product.mrp))}`),
+ "","Order Total: "+money(total)];
+ window.location.href="https://wa.me/"+WHATSAPP_NUMBER+"?text="+encodeURIComponent(lines.join("\n"));
+}
+$("category").addEventListener("change",renderProducts);$("search").addEventListener("input",renderProducts);$("sendOrder").addEventListener("click",sendOrder);
+load();
+if("serviceWorker" in navigator && location.protocol.startsWith("http"))window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(()=>{}));
+</script>
+</body></html>

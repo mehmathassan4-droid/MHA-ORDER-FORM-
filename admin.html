@@ -1,1 +1,165 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#16834a"><link rel="manifest" href="./manifest.webmanifest"><link rel="stylesheet" href="./style.css"><title>MHA · Admin Catalogue</title></head><body><main class="app"><header class="head"><div class="brand"><div class="logo">MHA</div><div><h1>MHA · WASI MEDICOS</h1><div class="sub">ADMIN CATALOGUE MANAGER</div></div></div><a href="./index.html">Customer form ↗</a></header><section class="panel" id="loginPanel"><h2>Admin Login</h2><div class="field"><label>ADMIN EMAIL</label><input id="email" type="email" autocomplete="username"></div><div class="field"><label>PASSWORD</label><input id="password" type="password" autocomplete="current-password"></div><button class="primary" id="loginBtn">Sign in</button><div class="status" id="loginStatus">Only the main MHA Admin can manage this catalogue.</div></section><section class="panel hidden" id="adminPanel"><div class="section-title"><h2>Catalogue management</h2><button class="danger small" id="logoutBtn">Logout</button></div><div class="status" id="adminStatus"></div><div class="admin-grid"><div><h3>Catalogues</h3><div class="field"><label>NEW CATALOGUE NAME</label><input id="newCat" placeholder="e.g. Sero / Tablets / Darkson"></div><button class="primary" id="createCat">+ Create catalogue</button><div id="catList"></div></div><div><h3>Product</h3><div class="field"><label>PRODUCT NAME</label><input id="pName" placeholder="Product name"></div><div class="field"><label>FORMULA / COMPOSITION</label><input id="pFormula" placeholder="Formula"></div><div class="field"><label>COMPANY</label><input id="pCompany" placeholder="Company name"></div><div class="field"><label>MRP (Rs.)</label><input id="pMrp" type="number" min="0" step="0.01" placeholder="0"></div><div class="field"><label>PRODUCT IMAGE — CHOOSE FROM GALLERY</label><input id="pImage" type="file" accept="image/*"><img id="imagePreview" class="preview hidden" alt="Selected product image"></div><div class="field"><label>CATALOGUES (SELECT ANY NUMBER)</label><div id="productCats" class="muted">Create a catalogue first.</div></div><button class="primary" id="saveProduct">Save product</button><button class="soft hidden" id="cancelEdit">Cancel edit</button></div></div><hr style="border:0;border-top:1px solid var(--line);margin:16px 0"><h3>Saved products</h3><div id="productList"></div><hr style="border:0;border-top:1px solid var(--line);margin:16px 0"><div class="section-title"><h2>Customer Orders</h2><button class="soft small" id="refreshOrders">Refresh</button></div><div id="orders"></div><div class="status">Share this customer link: <span id="customerLink"></span></div></section><div class="footer">MHA · WASI MEDICOS</div></main><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="./config.js"></script><script src="./app.js"></script><script>if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js'));</script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#167a52">
+<title>MHA Admin · WASI MEDICOS</title>
+<style>
+:root{--g:#167a52;--p:#e8f5ed;--ink:#17352a;--muted:#6d8177;--line:#dce9e1;--bg:#f4f8f5}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 system-ui,Arial}
+header{background:linear-gradient(135deg,#126744,#249568);color:white;padding:20px 16px}
+.head{max-width:1050px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:10px}.brand{font-size:25px;font-weight:800}.sub{font-size:12px;opacity:.85}
+main{max-width:1050px;margin:18px auto;padding:0 14px 40px}.panel{background:white;border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:15px;box-shadow:0 8px 28px #17352a0d}
+h2{font-size:18px;margin:0 0 13px}h3{font-size:15px;margin:0 0 10px}
+label{display:block;font-weight:700;font-size:12px;margin:0 0 5px}
+input,select{width:100%;padding:10px 11px;border:1px solid #cbded2;border-radius:10px;font:inherit;background:#fff;color:var(--ink)}
+button{border:0;border-radius:10px;padding:10px 13px;background:var(--g);color:white;font-weight:700;cursor:pointer}button.secondary{background:var(--p);color:var(--g)}button.danger{background:#fbeceb;color:#a13c31}button:disabled{opacity:.5}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}.full{grid-column:1/-1}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>*{flex:1}.small{font-size:12px;color:var(--muted)}.hidden{display:none!important}
+.tabs{display:flex;gap:8px;margin-bottom:14px}.tabs button{flex:1}.tabs .active{background:#124d37}
+.item{border:1px solid var(--line);border-radius:12px;padding:11px;margin:8px 0;display:flex;justify-content:space-between;align-items:center;gap:10px}.item strong{display:block}.item small{color:var(--muted)}
+.item-actions{display:flex;gap:6px;flex-wrap:wrap}.item-actions button{padding:7px 9px;font-size:11px}
+.message{margin-top:10px;color:#a13c31;font-size:13px}.success{color:#167a52}.topright{font-size:12px}
+@media(max-width:620px){.grid{grid-template-columns:1fr}.full{grid-column:auto}.head{align-items:flex-start}.item{align-items:flex-start;flex-direction:column}.tabs button{padding:9px 5px;font-size:12px}}
+</style>
+</head>
+<body>
+<header><div class="head"><div><div class="brand">MHA Admin</div><div class="sub">WASI MEDICOS · Catalogue Management</div></div><div class="topright" id="authState">Owner login required</div></div></header>
+<main>
+<section class="panel" id="loginPanel">
+<h2>Owner Admin Login</h2>
+<div class="grid">
+ <div class="full"><label>Email</label><input id="email" type="email" value="mehmathassan4@gmail.com" autocomplete="username"></div>
+ <div class="full"><label>Password</label><input id="password" type="password" autocomplete="current-password" placeholder="Enter your Supabase account password"></div>
+ <div class="full row"><button id="loginBtn">Login</button></div>
+</div>
+<div class="small">Only the authorised Owner Gmail can manage this catalogue. Customer users do not need to log in.</div>
+<div class="message" id="loginMsg"></div>
+</section>
+<div id="adminArea" class="hidden">
+<section class="panel row"><div><strong id="ownerEmail"></strong><div class="small">Signed in to MHA Admin</div></div><button class="secondary" id="logoutBtn">Logout</button></section>
+<div class="tabs"><button class="active" data-tab="categories">Categories</button><button class="secondary" data-tab="products">Products</button></div>
+<section class="panel" id="categoriesTab">
+<h2>Manage Categories</h2>
+<div class="grid">
+ <div class="full"><label>Category Name</label><input id="catName" placeholder="Enter category name"></div>
+ <div><label>Display Order</label><input id="catSort" type="number" value="0"></div>
+ <div class="row" style="align-self:end"><button id="saveCat">Add Category</button><button class="secondary hidden" id="cancelCat">Cancel Edit</button></div>
+</div><div id="catList"></div>
+</section>
+<section class="panel hidden" id="productsTab">
+<h2>Manage Products</h2>
+<input type="hidden" id="productId">
+<div class="grid">
+ <div><label>Product Name</label><input id="pName" placeholder="Product name"></div>
+ <div><label>Formula / Composition</label><input id="pFormula" placeholder="Formula or composition"></div>
+ <div><label>Company</label><input id="pCompany" placeholder="Company name"></div>
+ <div><label>MRP (Rs.)</label><input id="pMrp" type="number" min="0" step="0.01" placeholder="0.00"></div>
+ <div class="full"><label>Product Image (phone gallery)</label><input id="pImage" type="file" accept="image/png,image/jpeg,image/webp,image/gif"><div class="small" id="imageStatus">Optional · JPG, PNG, WebP or GIF · max 4 MB</div></div>
+ <div class="full"><label>Categories (select one or more)</label><div id="categoryChecks" class="row"></div></div>
+ <div><label>Display Order</label><input id="pSort" type="number" value="0"></div>
+ <div class="row" style="align-self:end"><button id="saveProduct">Save Product</button><button class="secondary" id="clearProduct">Clear</button></div>
+</div>
+<div class="message" id="productMsg"></div>
+<h3 style="margin-top:22px">Saved Products</h3><div id="productList"></div>
+</section>
+</div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL="https://nzfwrvxvdaguocgwrmro.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY="sb_publishable_zDhagMRxl6cy9dGId_Tkhg_lqAm1ZlE";
+const OWNER_EMAIL="mehmathassan4@gmail.com";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+const $=id=>document.getElementById(id);
+let cats=[],prods=[],editingCat=null;
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function msg(id,s,ok=false){$(id).textContent=s;$(id).className="message"+(ok?" success":"");}
+async function checkSession(){
+ const {data:{session}}=await db.auth.getSession();
+ if(session){if((session.user.email||"").toLowerCase()!==OWNER_EMAIL){await db.auth.signOut();msg("loginMsg","This Gmail is not authorised as Owner Admin.");return;}showAdmin(session.user.email);}
+}
+function showAdmin(email){$("loginPanel").classList.add("hidden");$("adminArea").classList.remove("hidden");$("ownerEmail").textContent=email;$("authState").textContent="Owner signed in";loadData();}
+$("loginBtn").onclick=async()=>{
+ $("loginBtn").disabled=true;msg("loginMsg","Signing in…");
+ const email=$("email").value.trim().toLowerCase(),password=$("password").value;
+ if(email!==OWNER_EMAIL){msg("loginMsg","Only the authorised Owner Gmail can log in.");$("loginBtn").disabled=false;return;}
+ const {data,error}=await db.auth.signInWithPassword({email,password});
+ $("loginBtn").disabled=false;
+ if(error){msg("loginMsg",error.message);return;}
+ if((data.user.email||"").toLowerCase()!==OWNER_EMAIL){await db.auth.signOut();msg("loginMsg","Unauthorised account.");return;}
+ showAdmin(data.user.email);
+};
+$("logoutBtn").onclick=async()=>{await db.auth.signOut();location.reload();};
+document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{
+ document.querySelectorAll("[data-tab]").forEach(x=>{x.classList.remove("active");x.classList.add("secondary")});
+ b.classList.add("active");b.classList.remove("secondary");
+ $("categoriesTab").classList.toggle("hidden",b.dataset.tab!=="categories");
+ $("productsTab").classList.toggle("hidden",b.dataset.tab!=="products");
+});
+async function loadData(){
+ const [c,p,m]=await Promise.all([
+  db.from("catalogue_categories").select("*").order("sort_order").order("name"),
+  db.from("catalogue_products").select("*").order("sort_order").order("name"),
+  db.from("catalogue_product_categories").select("*")
+ ]);
+ if(c.error||p.error||m.error){msg("productMsg",(c.error||p.error||m.error).message);return;}
+ cats=c.data||[];prods=(p.data||[]).map(p=>({...p,categoryIds:(m.data||[]).filter(x=>x.product_id===p.id).map(x=>x.category_id)}));
+ renderCats();renderCategoryChecks();renderProducts();
+}
+function renderCats(){
+ $("catList").innerHTML=cats.length?cats.map(c=>`<div class="item"><div><strong>${esc(c.name)}</strong><small>${c.is_visible?"Visible":"Hidden"} · Order ${c.sort_order}</small></div><div class="item-actions"><button class="secondary" onclick="editCat('${c.id}')">Edit</button><button class="secondary" onclick="toggleCat('${c.id}',${!c.is_visible})">${c.is_visible?"Hide":"Restore"}</button><button class="danger" onclick="deleteCat('${c.id}')">Delete</button></div></div>`).join(""):'<div class="small">No categories yet.</div>';
+}
+function renderCategoryChecks(selected=[]){
+ $("categoryChecks").innerHTML=cats.map(c=>`<label style="display:flex;align-items:center;gap:6px;font-weight:600;margin:4px 12px 4px 0"><input style="width:auto" type="checkbox" value="${c.id}" ${selected.includes(c.id)?"checked":""}> ${esc(c.name)} ${c.is_visible?"":"(Hidden)"}</label>`).join("")||'<span class="small">Create a category first.</span>';
+}
+$("saveCat").onclick=async()=>{
+ const name=$("catName").value.trim(),sort=Number($("catSort").value||0);if(!name){msg("loginMsg","Enter a category name.");return;}
+ const q=editingCat?db.from("catalogue_categories").update({name,sort_order:sort}).eq("id",editingCat):db.from("catalogue_categories").insert({name,sort_order:sort});
+ const {error}=await q;if(error){alert(error.message);return;}editingCat=null;$("catName").value="";$("catSort").value="0";$("saveCat").textContent="Add Category";$("cancelCat").classList.add("hidden");await loadData();
+};
+window.editCat=id=>{const c=cats.find(x=>x.id===id);if(!c)return;editingCat=id;$("catName").value=c.name;$("catSort").value=c.sort_order;$("saveCat").textContent="Save Changes";$("cancelCat").classList.remove("hidden");};
+$("cancelCat").onclick=()=>{editingCat=null;$("catName").value="";$("catSort").value="0";$("saveCat").textContent="Add Category";$("cancelCat").classList.add("hidden");};
+window.toggleCat=async(id,v)=>{const {error}=await db.from("catalogue_categories").update({is_visible:v}).eq("id",id);if(error)alert(error.message);else loadData();};
+window.deleteCat=async id=>{if(!confirm("Delete this category? Product records will remain."))return;const {error}=await db.from("catalogue_categories").delete().eq("id",id);if(error)alert(error.message);else loadData();};
+function selectedCats(){return [...$("categoryChecks").querySelectorAll("input:checked")].map(x=>x.value);}
+function renderProducts(){
+ $("productList").innerHTML=prods.length?prods.map(p=>`<div class="item"><div><strong>${esc(p.name)}</strong><small>${esc(p.company||"")} · Rs. ${Number(p.mrp||0).toFixed(2)} · ${p.is_visible?"Visible":"Hidden"}</small></div><div class="item-actions"><button class="secondary" onclick="editProduct('${p.id}')">Edit</button><button class="secondary" onclick="toggleProduct('${p.id}',${!p.is_visible})">${p.is_visible?"Hide":"Restore"}</button><button class="danger" onclick="deleteProduct('${p.id}')">Delete</button></div></div>`).join(""):'<div class="small">No products saved yet.</div>';
+}
+function clearProduct(){
+ ["productId","pName","pFormula","pCompany","pMrp"].forEach(id=>$(id).value="");$("pSort").value="0";$("pImage").value="";$("imageStatus").textContent="Optional · JPG, PNG, WebP or GIF · max 4 MB";renderCategoryChecks();$("saveProduct").textContent="Save Product";msg("productMsg","");
+}
+$("clearProduct").onclick=clearProduct;
+window.editProduct=id=>{
+ const p=prods.find(x=>x.id===id);if(!p)return;
+ $("productId").value=p.id;$("pName").value=p.name;$("pFormula").value=p.formula||"";$("pCompany").value=p.company||"";$("pMrp").value=p.mrp;$("pSort").value=p.sort_order||0;$("imageStatus").textContent=p.image_url?"Current image saved. Choose a new file only to replace it.":"No image saved.";
+ renderCategoryChecks(p.categoryIds);$("saveProduct").textContent="Update Product";window.scrollTo({top:0,behavior:"smooth"});
+};
+$("saveProduct").onclick=async()=>{
+ const id=$("productId").value,name=$("pName").value.trim(),mrp=Number($("pMrp").value||0),file=$("pImage").files[0];
+ if(!name){msg("productMsg","Product name is required.");return;}
+ if(!Number.isFinite(mrp)||mrp<0){msg("productMsg","Enter a valid MRP.");return;}
+ if(file&&file.size>4*1024*1024){msg("productMsg","Image must be 4 MB or smaller.");return;}
+ $("saveProduct").disabled=true;msg("productMsg","Saving product…");
+ let existing=prods.find(p=>p.id===id),image_url=existing?.image_url||null;
+ if(file){
+  const ext=(file.name.split(".").pop()||"jpg").toLowerCase().replace(/[^a-z0-9]/g,"")||"jpg";
+  const path=crypto.randomUUID()+"."+ext;
+  const {error:upErr}=await db.storage.from("mha-product-images").upload(path,file,{upsert:false,contentType:file.type});
+  if(upErr){$("saveProduct").disabled=false;msg("productMsg","Image upload failed: "+upErr.message);return;}
+  image_url=db.storage.from("mha-product-images").getPublicUrl(path).data.publicUrl;
+ }
+ const payload={name,formula:$("pFormula").value.trim(),company:$("pCompany").value.trim(),mrp,image_url,sort_order:Number($("pSort").value||0)};
+ let productId=id;
+ const result=id?await db.from("catalogue_products").update(payload).eq("id",id).select().single():await db.from("catalogue_products").insert(payload).select().single();
+ if(result.error){$("saveProduct").disabled=false;msg("productMsg",result.error.message);return;}
+ productId=result.data.id;
+ const {error:delErr}=await db.from("catalogue_product_categories").delete().eq("product_id",productId);
+ if(delErr){$("saveProduct").disabled=false;msg("productMsg",delErr.message);return;}
+ const ids=selectedCats();
+ if(ids.length){const {error:insErr}=await db.from("catalogue_product_categories").insert(ids.map(category_id=>({product_id:productId,category_id})));if(insErr){$("saveProduct").disabled=false;msg("productMsg",insErr.message);return;}}
+ $("saveProduct").disabled=false;clearProduct();await loadData();msg("productMsg","Product saved successfully.",true);
+};
+window.toggleProduct=async(id,v)=>{const {error}=await db.from("catalogue_products").update({is_visible:v}).eq("id",id);if(error)alert(error.message);else loadData();};
+window.deleteProduct=async id=>{if(!confirm("Permanently delete this product?"))return;const {error}=await db.from("catalogue_products").delete().eq("id",id);if(error)alert(error.message);else loadData();};
+checkSession();
+</script>
+</body></html>
