@@ -1,9 +1,8 @@
 {
-  "name": "MHA Order Form",
-  "short_name": "MHA Order",
+  "name": "WASI MEDICOS Order Form",
+  "short_name": "WASI Order",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#f4f8f5",
-  "theme_color": "#167a52",
-  "icons": []
+  "background_color": "#f1f8f3",
+  "theme_color": "#08765b"
 }
