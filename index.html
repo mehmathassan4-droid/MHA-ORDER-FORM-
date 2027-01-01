@@ -18,6 +18,26 @@ header{background:linear-gradient(125deg,#0d5d46,#218b68);color:#fff;border-radi
 .cart{margin-top:18px;background:#fff;border:1px solid var(--line);border-radius:15px;padding:13px}.carthead{display:flex;justify-content:space-between;align-items:center}.carthead h2{font-size:15px;margin:0}.cartline{display:grid;grid-template-columns:1fr auto;gap:8px;padding:10px 0;border-bottom:1px solid #edf2ee}.cartline:last-child{border:0}.cartname{font-weight:800;font-size:14px}.cartmeta{font-size:13px;font-weight:700;color:#52675d;margin-top:4px;line-height:1.5}.remove{border:0;background:#e31b3b;color:#fff;border-radius:50%;width:34px;height:34px;min-width:34px;padding:0;font-size:0;display:flex;align-items:center;justify-content:center;align-self:center}.remove:before{content:'×';font-size:25px;font-weight:500;line-height:1}.total{display:flex;justify-content:space-between;align-items:center;font-weight:850;color:var(--green);padding-top:11px}.totalnote{font-size:10px;color:var(--muted);margin-top:3px}.send{width:100%;margin-top:12px;border:0;border-radius:11px;background:#16845d;color:#fff;padding:11px;font-weight:850;font-size:13px;box-shadow:0 5px 13px #16845d25}.send:disabled{opacity:.45;cursor:not-allowed}.note{font-size:10px;color:var(--muted);text-align:center;margin-top:7px}
 .modalback{position:fixed;inset:0;background:#10251dcc;z-index:5;display:none;align-items:flex-end;justify-content:center;padding:12px}.modalback.open{display:flex}.modal{background:#fff;width:min(100%,560px);max-height:82vh;overflow:auto;border-radius:17px;padding:15px}.modalhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.modalhead h3{margin:0;font-size:16px}.x{border:0;background:#edf4ef;border-radius:9px;width:31px;height:31px;font-size:18px;color:var(--green)}.allcats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.imageviewer{width:min(100%,680px);max-height:94vh}.zoomstage{height:min(68vh,620px);overflow:auto;background:#f0f5f1;border-radius:12px;display:flex;align-items:center;justify-content:center;touch-action:none}.zoomstage img{max-width:100%;max-height:100%;object-fit:contain;transform-origin:center center;transition:none;user-select:none;-webkit-user-drag:none;touch-action:none}.zoomcontrols{display:flex;justify-content:center;gap:9px;margin-top:10px}.zoomcontrols button{border:1px solid var(--line);background:var(--mint);color:var(--green);border-radius:9px;padding:8px 17px;font-weight:800}.allcats button{text-align:left;border:1px solid var(--line);border-radius:10px;background:#f8fbf9;padding:10px;font-weight:700;color:var(--ink)}
 @media(min-width:650px){.wrap{padding-top:22px}.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.photo{height:135px}.modalback{align-items:center}}
+
+/* Product thumbnails: fill the complete card image area */
+.photo{
+  height:190px !important;
+  padding:0 !important;
+  overflow:hidden !important;
+  background:#eef4f0 !important;
+  border-radius:10px !important;
+}
+.photo img{
+  width:100% !important;
+  height:100% !important;
+  display:block !important;
+  object-fit:cover !important;
+  object-position:center center !important;
+}
+@media(min-width:650px){
+  .photo{height:205px !important}
+}
+
 </style></head>
 <body><main class="wrap">
 <header><div class="brand">WASI MEDICOS</div><div class="sub">Order Form</div><div class="credit">Developed by MHA</div></header>
